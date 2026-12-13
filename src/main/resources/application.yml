@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: ledgerflow
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ledgerflow}
+    username: ${DB_USERNAME:ledgerflow}
+    password: ${DB_PASSWORD:ledgerflow}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+  jpa:
+    # Flyway owns the schema; Hibernate never creates or alters tables.
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+
+ledgerflow:
+  security:
+    jwt:
+      # Base64-encoded HMAC key of at least 256 bits.
+      # The default exists only so the app starts locally; ALWAYS override JWT_SECRET in any real deployment.
+      secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktc2VjcmV0LWNoYW5nZS1tZS1pbi1wcm9kdWN0aW9uLTEyMzQ1Njc4OTA=}
+      expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+      issuer: ledgerflow
+  admin:
+    # Bootstrap administrator created on first start if it does not exist yet.
+    email: ${ADMIN_EMAIL:admin@ledgerflow.dev}
+    password: ${ADMIN_PASSWORD:Admin@12345}
+  transactions:
+    max-amount: 1000000.00
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method

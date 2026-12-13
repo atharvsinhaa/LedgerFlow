@@ -1,0 +1,25 @@
+# Test profile: in-memory H2 in PostgreSQL mode, so `mvn test` needs no external database.
+# CI additionally runs the same tests against a real PostgreSQL by setting SPRING_DATASOURCE_URL & co,
+# which take precedence over this file.
+spring:
+  datasource:
+    url: jdbc:h2:mem:ledgerflow;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=30000;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 24
+
+ledgerflow:
+  security:
+    jwt:
+      secret: dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLWxlZGdlcmZsb3ctdW5pdC1hbmQtaW50ZWdyYXRpb24tdGVzdHM=
+      expiration-minutes: 15
+      issuer: ledgerflow
+  admin:
+    email: admin@test.ledgerflow.dev
+    password: AdminPass123
+
+logging:
+  level:
+    root: WARN
+    com.atharvsinha.ledgerflow: INFO

@@ -1,0 +1,89 @@
+### LedgerFlow sample requests (IntelliJ HTTP client / VS Code REST Client)
+@base = http://localhost:8080
+
+### Register Alice
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{"fullName": "Alice Sharma", "email": "alice@example.com", "password": "Password123"}
+
+### Register Bob
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{"fullName": "Bob Verma", "email": "bob@example.com", "password": "Password123"}
+
+### Log in as Alice -> copy accessToken into @alice below
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email": "alice@example.com", "password": "Password123"}
+
+###
+@alice = PASTE_ALICE_TOKEN
+@aliceAccount = PASTE_ALICE_ACCOUNT_ID
+@bobAccount = PASTE_BOB_ACCOUNT_ID
+
+### Open an INR account
+POST {{base}}/api/accounts
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{"currency": "INR"}
+
+### Deposit (send twice: the second response has Idempotent-Replayed: true)
+POST {{base}}/api/transactions/deposits
+Authorization: Bearer {{alice}}
+Idempotency-Key: 7f1c2b9e-demo-deposit-0001
+Content-Type: application/json
+
+{"accountId": "{{aliceAccount}}", "amount": 5000.00, "description": "Salary top-up"}
+
+### Transfer to Bob
+POST {{base}}/api/transactions/transfers
+Authorization: Bearer {{alice}}
+Idempotency-Key: 7f1c2b9e-demo-transfer-0001
+Content-Type: application/json
+
+{"sourceAccountId": "{{aliceAccount}}", "destinationAccountId": "{{bobAccount}}", "amount": 1200.50, "description": "Rent share"}
+
+### Withdraw
+POST {{base}}/api/transactions/withdrawals
+Authorization: Bearer {{alice}}
+Idempotency-Key: 7f1c2b9e-demo-withdraw-0001
+Content-Type: application/json
+
+{"accountId": "{{aliceAccount}}", "amount": 300.00}
+
+### Statement
+GET {{base}}/api/accounts/{{aliceAccount}}/statement?page=0&size=20
+Authorization: Bearer {{alice}}
+
+### Admin login (default credentials from docker-compose)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email": "admin@ledgerflow.dev", "password": "Admin@12345"}
+
+###
+@admin = PASTE_ADMIN_TOKEN
+@transactionId = PASTE_TRANSACTION_ID
+
+### Reconciliation
+GET {{base}}/api/admin/reconciliation
+Authorization: Bearer {{admin}}
+
+### Reverse a transaction
+POST {{base}}/api/admin/transactions/{{transactionId}}/reverse
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{"reason": "Customer sent money to the wrong account"}
+
+### Freeze Bob's account
+POST {{base}}/api/admin/accounts/{{bobAccount}}/freeze
+Authorization: Bearer {{admin}}
+
+### Audit trail
+GET {{base}}/api/admin/audit-logs
+Authorization: Bearer {{admin}}
