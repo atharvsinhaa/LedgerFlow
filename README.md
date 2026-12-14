@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/banner.svg" width="100%" alt="LedgerFlow: a double-entry payment ledger that never double-charges" /></p>
+
 # LedgerFlow
 
 **A double-entry payment ledger and wallet service built with Java 21 and Spring Boot 3.**
